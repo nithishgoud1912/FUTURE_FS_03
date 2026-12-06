@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { estimatePrice, normalizeQuantity } from '../lib/estimate.js';
 
 const ORDER_TEMPLATES = [
   { id: 'cake', name: 'Custom Drip Cake (10-12 servings)', basePrice: 45.00, desc: 'Hand-decorated layer cake with buttercream frosting and seasonal drips.' },
@@ -18,7 +19,6 @@ export default function Calculator() {
   const [selectedTemplateId, setSelectedTemplateId] = useState('cake');
   const [quantity, setQuantity] = useState(1);
   const [selectedAddons, setSelectedAddons] = useState([]);
-  const [pricing, setPricing] = useState({ subtotal: 0, addonCost: 0, total: 0 });
 
   const activeTemplate = ORDER_TEMPLATES.find(t => t.id === selectedTemplateId) || ORDER_TEMPLATES[0];
 
@@ -30,29 +30,7 @@ export default function Calculator() {
     }
   };
 
-  useEffect(() => {
-    const base = activeTemplate.basePrice * quantity;
-    let addonsTotal = 0;
-
-    selectedAddons.forEach(addonId => {
-      const addon = ADDONS.find(a => a.id === addonId);
-      if (addon) {
-        if (addonId === 'card' || addonId === 'expedited') {
-          // Flat fees
-          addonsTotal += addon.pricePerUnit;
-        } else {
-          // Per-unit fees
-          addonsTotal += addon.pricePerUnit * quantity;
-        }
-      }
-    });
-
-    setPricing({
-      subtotal: base,
-      addonCost: addonsTotal,
-      total: base + addonsTotal
-    });
-  }, [selectedTemplateId, quantity, selectedAddons]);
+  const pricing = estimatePrice(activeTemplate.basePrice, quantity, ADDONS.filter(a => selectedAddons.includes(a.id)));
 
   const handleSendEstimate = (e) => {
     e.preventDefault();
@@ -94,7 +72,7 @@ Please confirm availability for my date!`;
         </div>
 
         <div className="calc-grid">
-          <form className="calc-box">
+          <div className="calc-box">
             <div className="calc-group">
               <label className="calc-label" htmlFor="calc-item">1. Choose Base Item</label>
               <select
@@ -126,7 +104,7 @@ Please confirm availability for my date!`;
                 max="25"
                 className="calc-input"
                 value={quantity}
-                onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                onChange={(e) => setQuantity(normalizeQuantity(e.target.value))}
               />
             </div>
 
@@ -159,7 +137,7 @@ Please confirm availability for my date!`;
                 })}
               </div>
             </div>
-          </form>
+          </div>
 
           <div className="calc-summary">
             <div>

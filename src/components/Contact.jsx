@@ -52,12 +52,12 @@ export default function Contact() {
   useEffect(() => {
     const handlePopulateEstimate = (e) => {
       const { message } = e.detail;
-      setFormData({
-        name: '',
-        email: '',
+      setFormData((previous) => ({
+        ...previous,
         subject: 'Custom Order Catering Quote',
-        message: message
-      });
+        message
+      }));
+      setIsSubmitted(false);
       // Clear errors
       setErrors({});
     };
@@ -111,7 +111,7 @@ export default function Contact() {
             Visit Us or <span>Reach Out</span>
           </h2>
           <p className="section-subtitle">
-            Have questions about catering, reserving our space, or ordering? Send us a message and we'll reply within 24 hours.
+            Try the demo request form below. It does not send messages.
           </p>
         </div>
 
@@ -198,7 +198,7 @@ export default function Contact() {
           <div className="contact-form-box">
             {isSubmitted && (
               <div className="success-message">
-                ✓ Thank you! Your request has been sent. We'll be in touch soon.
+                ✓ Demo request validated. No message was sent.
               </div>
             )}
 
@@ -266,7 +266,7 @@ export default function Contact() {
                 className="btn btn-primary"
                 style={{ width: '100%', marginTop: '8px' }}
               >
-                Send Message
+                Check Demo Request
               </button>
             </form>
           </div>
